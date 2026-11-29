@@ -122,17 +122,9 @@ _FRAME_CTR_INC_DONE
     JSR KEY_TO_A        ; A = pressed key   
     CMP #"R"
     BEQ _NEW_GAME
-    CMP #" "
-    BEQ _FLIP_CARD
     JMP _GAME_LOOP
 _NEW_GAME
     JMP SHOW_TITLE_SCREEN 
-_FLIP_CARD
-    LDA #$00
-    STA CARD_VALUE
-    JSR DRAW_CARD_AT_CARD_PTR16
-    JMP _GAME_LOOP
-
 
 ; MARK: Init
 
@@ -152,6 +144,10 @@ _FLIP_CARD
 
 .include "key_input.asm"
 .include "input.asm"
+
+; MARK: Logic
+
+.include "game_logic.asm"
 
 ; MARK: Utilities
 
