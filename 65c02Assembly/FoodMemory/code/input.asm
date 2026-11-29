@@ -1,5 +1,6 @@
 ; MARK: EVAL_KEYBOARD
-; Checks for WASD keys and move up,left,down,right
+; Checks for WASD keys and move up, left, down, right and space key
+; Waits some time for the next key evaluation
 EVAL_KEYBOARD
     LDX MOVEMENT_COOLDOWN_CTR   ; if MOVEMENT_COOLDOWN_CTR == 0: check movement
     BEQ _MOVEMENT
@@ -27,3 +28,50 @@ _CHECK_NEXT_MOVE_KEY3
     JSR FLIP_CARD
 _CHECK_NEXT_MOVE_KEY4
     RTS ; no valid key pressed
+
+
+; MARK: EVAL_JOYSTICK
+; Checks for up, left, down, right joystick inputs and fire button
+; Waits some time for the next key evaluation
+EVAL_JOYSTICK
+    LDX MOVEMENT_COOLDOWN_CTR   ; if MOVEMENT_COOLDOWN_CTR == 0: check movement
+    BEQ _MOVEMENT
+    DEC MOVEMENT_COOLDOWN_CTR   ; else: MOVEMENT_COOLDOWN_CTR-- and check keys again next frame
+    RTS
+_MOVEMENT
+    LDA #6
+    STA VIA_IORA
+    JSR READ_JOYSTICK_TO_A
+    BIT #1
+    BNE _CHECK_NEXT_INPUT0
+    JSR UP
+_CHECK_NEXT_INPUT0
+    JSR READ_JOYSTICK_TO_A
+    BIT #2
+    BNE _CHECK_NEXT_INPUT1
+    JSR DOWN
+_CHECK_NEXT_INPUT1
+    JSR READ_JOYSTICK_TO_A
+    BIT #4
+    BNE _CHECK_NEXT_INPUT2
+    JSR LEFT
+_CHECK_NEXT_INPUT2
+    JSR READ_JOYSTICK_TO_A
+    BIT #8
+    BNE _CHECK_NEXT_INPUT3
+    JSR RIGHT
+_CHECK_NEXT_INPUT3
+    JSR READ_JOYSTICK_TO_A
+    BIT #16
+    BNE _CHECK_NEXT_INPUT4
+    JSR FLIP_CARD
+_CHECK_NEXT_INPUT4
+    RTS
+
+
+READ_JOYSTICK_TO_A
+    LDA VIA_IORA
+    LSR A
+    LSR A
+    LSR A
+    RTS

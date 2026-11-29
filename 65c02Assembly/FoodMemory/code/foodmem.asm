@@ -70,11 +70,21 @@ SHOW_TITLE_SCREEN
     JSR SHOW_TITLE
     JSR CODYSID_LOCAL_MAIN
 
-_WAIT_FOR_SPACE
+_WAIT_FOR_SPACE_OR_FIRE
     ; exit loop on space key
     JSR KEY_TO_A
     CMP #$20
-    BNE _WAIT_FOR_SPACE
+    BEQ _NEW_GAME_STARTED
+_CHECK_FOR_FIRE_BUTTON
+    ; exit loop on fire button
+    LDA #6
+    STA VIA_IORA
+    JSR READ_JOYSTICK_TO_A
+    BIT #16
+    BEQ _NEW_GAME_STARTED
+
+    JMP _WAIT_FOR_SPACE_OR_FIRE
+_NEW_GAME_STARTED
 
     ; disbale bitmap mode
     JSR WAITBLANK       ; Wait for the next frame
@@ -119,6 +129,7 @@ _GAME_LOOP
 _FRAME_CTR_INC_DONE
     JSR KEY_TO_A        ; A = pressed key
     JSR EVAL_KEYBOARD
+    JSR EVAL_JOYSTICK
     JSR KEY_TO_A        ; A = pressed key   
     CMP #"R"
     BEQ _NEW_GAME
