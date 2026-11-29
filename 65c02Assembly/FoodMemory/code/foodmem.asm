@@ -23,10 +23,13 @@ CARD_PTR16            = $E4
 LAST_RANDOM_VALUE     = $E6   ; 8-Bit: last used random value
 TILE_COUNTER          = $E7   ; 0-15: used to iterate over tiles in test draw
 CARD_VALUE            = $E8   ; 0-12 card types, 0 = back of card
+LEVEL_PTR             = $E9   ; points to card value in level. sync via cursor movement.
+ACTION_COOLDOWN_CTR   = $EA   ; 8-Bit variable. used to slowdown actions
 
 ; CONSTANTS
 CARDS_EACH_ROW = #$06
-MOVEMENT_COOLDOWN = #10    ; how many frames between each movement action
+MOVEMENT_COOLDOWN = #$0A        ; how many frames between each movement action
+ACTION_COOLDONW = #$20          ; how many frames between each other action
 SCRRAM    = $A000               ; Screen memory location
 COLRAM    = $D800               ; Color memory location
 
@@ -119,6 +122,8 @@ _NEW_GAME_STARTED
     STA SPR0_Y          ; SPR0_Y=$D081 (see codyconstants.asm)
     STZ CARD_PTR16+0    ; Keep CARD_PTR16 in sync with cursor pos
     STZ CARD_PTR16+1
+    STZ LEVEL_PTR
+    STZ ACTION_COOLDOWN_CTR
 
 _GAME_LOOP
     JSR WAITBLANK       ; Wait for the next frame
@@ -129,7 +134,10 @@ _GAME_LOOP
 _FRAME_CTR_INC_DONE
     JSR KEY_TO_A        ; A = pressed key
     JSR EVAL_KEYBOARD
+    JSR KEY_TO_A        ; A = pressed key
+    JSR EVAL_ACTION_KEY
     JSR EVAL_JOYSTICK
+    JSR EVAL_JOYSTICK_BUTTON
     JSR KEY_TO_A        ; A = pressed key   
     CMP #"R"
     BEQ _NEW_GAME

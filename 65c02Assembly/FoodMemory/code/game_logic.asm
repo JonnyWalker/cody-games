@@ -1,11 +1,34 @@
 ; Flips to back of card tile graphics
 ; at CARD_PTR16 position
 FLIP_CARD
-    LDA #$00
+_ACTION
+    ; set to screen memory
+    LDA CARD_PTR16+0
+    STA SCREEN_PTR+0
+    LDA CARD_PTR16+1
+    CLC
+    ADC #$C4
+    STA SCREEN_PTR+1
+
+    ; check if zero (back of card)
+    LDA (SCREEN_PTR)
+    BEQ _FLIP_TO_FRONT
+_FLIP_TO_BACK
+    LDA #$00 ; back of card
     STA CARD_VALUE
     JSR DRAW_CARD_AT_CARD_PTR16
-
-    JMP SET_MOVEMENT_COOLDOWN
+    JMP _SET_ACTION_COOLDOWN
+_FLIP_TO_FRONT
+    ;read card value from level
+    LDX LEVEL_PTR
+    LDA LEVEL, X
+    STA CARD_VALUE
+    JSR DRAW_CARD_AT_CARD_PTR16
+    JMP _SET_ACTION_COOLDOWN
+_SET_ACTION_COOLDOWN
+    LDA ACTION_COOLDONW       ; MOVEMENT_COOLDOWN_CTR = ACTION_COOLDONW
+    STA ACTION_COOLDOWN_CTR
+    RTS
 
 
 ; Moves cursor up and updates game state
@@ -27,6 +50,11 @@ _MOVE_UP
     LDA CARD_PTR16+1
     SBC #0
     STA CARD_PTR16+1
+
+    LDA LEVEL_PTR    ; LEVEL_PTR-= 6
+    SEC
+    SBC #$06
+    STA LEVEL_PTR
 
     JMP SET_MOVEMENT_COOLDOWN
 
@@ -51,6 +79,11 @@ _MOVE_DOWN
     ADC #0
     STA CARD_PTR16+1
 
+    LDA LEVEL_PTR    ; LEVEL_PTR+= 6
+    CLC
+    ADC #$06
+    STA LEVEL_PTR
+
     JMP SET_MOVEMENT_COOLDOWN
 
 
@@ -74,6 +107,8 @@ _MOVE_LEFT
     SBC #0
     STA CARD_PTR16+1
 
+    DEC LEVEL_PTR   ; LEVEL_PTR-= 1
+
     JMP SET_MOVEMENT_COOLDOWN
 
 ; Moves cursor right and updates game state
@@ -95,6 +130,8 @@ _MOVE_RIGHT
     LDA CARD_PTR16+1
     ADC #0
     STA CARD_PTR16+1
+
+    INC LEVEL_PTR    ; LEVEL_PTR+= 1
 
     JMP SET_MOVEMENT_COOLDOWN
 
