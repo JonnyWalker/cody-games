@@ -21,6 +21,9 @@ clean:
 emulator: all
 	$(CODY_EMULATOR) --rom $(CODY_BASIC) --cartridge $(OBJ) --reset-vector 0x0300
 
+debug: all
+	$(CODY_EMULATOR) --rom $(CODY_BASIC) --cartridge $(OBJ) --reset-vector 0x0300 --debugger builtin
+
 codynet: all
 	$(CODY_NET) boot --debug
 
