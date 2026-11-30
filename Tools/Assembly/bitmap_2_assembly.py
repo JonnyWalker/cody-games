@@ -2,26 +2,31 @@
 # output: 65c02 assembly compatible pixel and color bytes
 import sys
 import os
-os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
-import pygame
+from pathlib import Path
+
+
+if len(sys.argv) > 1:
+    FILE = sys.argv[1]
+else:
+    FILE = "tiles/Foods/Apple.bmp"
 
 # define cody compatible colors
-BLACK       = (0x00, 0x00, 0x00, 0xff)
-WHITE       = (0xff, 0xff, 0xff, 0xff)
-RED         = (0xcc, 0x00, 0x00, 0xff)
-GREEN       = (0x33, 0xff, 0x66, 0xff)
-BLUE        = (0x0d, 0x00, 0x66, 0xff)
-YELLOW      = (0xff, 0xe6, 0x99, 0xff)
-PURPLE      = (0xcc, 0x00, 0x99, 0xff)
-CYAN        = (0x99, 0xff, 0xd9, 0xff)
-ORANGE      = (0xff, 0xbf, 0x99, 0xff)
-BROWN       = (0xcc, 0x4d, 0x00, 0xff)
-GRAY        = (0x99, 0x99, 0x99, 0xff)
-LIGHT_GRAY  = (0xcc, 0xcc, 0xcc, 0xff)
-DARK_GRAY   = (0x66, 0x66, 0x66, 0xff)
-LIGHT_RED   = (0xff, 0x99, 0x99, 0xff)
-LIGHT_GREEN = (0x99, 0xff, 0xb3, 0xff)
-LIGHT_BLUE  = (0xa6, 0x99, 0xff, 0xff)
+BLACK       = (0x00, 0x00, 0x00)
+WHITE       = (0xff, 0xff, 0xff)
+RED         = (0xcc, 0x00, 0x00)
+GREEN       = (0x33, 0xff, 0x66)
+BLUE        = (0x0d, 0x00, 0x66)
+YELLOW      = (0xff, 0xe6, 0x99)
+PURPLE      = (0xcc, 0x00, 0x99)
+CYAN        = (0x99, 0xff, 0xd9)
+ORANGE      = (0xff, 0xbf, 0x99)
+BROWN       = (0xcc, 0x4d, 0x00)
+GRAY        = (0x99, 0x99, 0x99)
+LIGHT_GRAY  = (0xcc, 0xcc, 0xcc)
+DARK_GRAY   = (0x66, 0x66, 0x66)
+LIGHT_RED   = (0xff, 0x99, 0x99)
+LIGHT_GREEN = (0x99, 0xff, 0xb3)
+LIGHT_BLUE  = (0xa6, 0x99, 0xff)
 
 COMPATIBLE_COLORS = [BLACK, WHITE, RED, CYAN,
                      PURPLE, GREEN, BLUE, YELLOW,
@@ -29,34 +34,52 @@ COMPATIBLE_COLORS = [BLACK, WHITE, RED, CYAN,
                      GRAY, LIGHT_GREEN, LIGHT_BLUE, LIGHT_GRAY]
 COLOR_MAP = {x:i for i, x in enumerate(COMPATIBLE_COLORS)}
 tile_counter = 0
-debug_label = "Apple"
+debug_label = Path(FILE).stem
 
 # edit those line
-FILE = sys.argv[1]
 SHARED_COLOR11 = BLACK
 SHARED_COLOR10 = WHITE
+GROUP_BINARY = False
+PREFER_PYGAME = False
 
 # init
-pygame.init()
-surface = None
-with open(FILE) as file:
-    surface = pygame.image.load_basic(file)
+try:
+    if PREFER_PYGAME:
+        raise ImportError
+    from PIL import Image
+
+    image = Image.open(FILE)
+    size = image.size
+    # image.show()
+
+    def get_color_at(x, y):
+        return tuple(image.getpixel((x, y)))[:3]
+except ImportError:
+    import pygame
+
+    os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
+    pygame.init()
+    surface = pygame.image.load(FILE)
+    size = surface.get_size()
+
+    def get_color_at(x, y):
+        return tuple(surface.get_at((x, y)))[:3]
 
 # check size
-width, height = surface.get_size()
+width, height = size
 if width < 4 or width % 4 != 0 or height<8 or height % 8 != 0 :
-    print("Error. Picture width musst be multiple of 4")
-    print("Your resolution:", surface.get_size())
+    print("Error. Picture width must be multiple of 4")
+    print("Your resolution:", size)
     exit(0)
 if height < 8 or height % 8 != 0 :
-    print("Error. Picture height musst be multiple of 8")
-    print("Your resolution:", surface.get_size())
+    print("Error. Picture height must be multiple of 8")
+    print("Your resolution:", size)
     exit(0)
 
 # check colors
 for y in range(height):
     for x in range(width):
-        color = surface.get_at((x,y))
+        color = get_color_at(x, y)
         illegal_color = True
         for c in COMPATIBLE_COLORS:
             if c == color:
@@ -75,9 +98,8 @@ def compute_pixels_and_color(x1,x2,y1,y2):
     used_colors = set()
     for y in range(y1, y2):
         for x in range(x1, x2):
-            color = surface.get_at((x, y))
-            r,g,b,a = color
-            used_colors.add((r,g,b,a))
+            color = get_color_at(x, y)
+            used_colors.add(color)
 
     used_colors_without_shared = set(used_colors)
     if SHARED_COLOR11 in used_colors_without_shared:
@@ -105,9 +127,10 @@ def compute_pixels_and_color(x1,x2,y1,y2):
     for y in range(y1, y2):
         pixel_data += ".BYTE %"
         for x in range(x1, x2):
-            color = surface.get_at((x, y))
-            r,g,b,a = color
-            pixel_data += color_mapping[(r,g,b,a)]
+            if GROUP_BINARY and x != x1:
+                pixel_data += "_"
+            color = get_color_at(x, y)
+            pixel_data += color_mapping[color]
         pixel_data += "\n"
 
     # now compute color data
@@ -139,8 +162,8 @@ for j in range(height//8):
     color_list.append(color_row)
 
 # print color data
+print("; "+debug_label + " color")
 for index, color_row in enumerate(color_list):
-    print("; "+debug_label + " color")
     color_data = ".BYTE "
     for cd in color_row[:-1]:
         color_data += cd+","

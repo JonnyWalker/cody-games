@@ -38,13 +38,12 @@ COPY_ALL_CHAR_TO_MEMORY
 
 ; MARK: INIT_SPRITES
 INIT_SPRITES
-    LDX #0              ; Copy sprite data into video memory
+    LDX #63             ; Copy sprite data into video memory
 _COPYSPRT   
-    LDA SPRITEDATA,X
+    LDA CURSOR_SPRITEDATA,X
     STA $A400,X         ; sprite pixel data location. Page 327 and 535 
-    INX
-    CPX #64
-    BNE _COPYSPRT
+    DEX
+    BPL _COPYSPRT       ; can use BPL (checks highest bit) because the start value is less than 128
 
     LDA #$00            ; Sprite bank 0, white as common sprite color 
     STA VID_SPRC        ; VID_SPRC=$D006 (see codyconstants.asm)
