@@ -2,11 +2,7 @@
 ; Checks for WASD keys and move up, left, down, right and space key
 ; Waits some time for the next key evaluation
 EVAL_KEYBOARD
-    LDX MOVEMENT_COOLDOWN_CTR   ; if MOVEMENT_COOLDOWN_CTR == 0: check movement
-    BEQ _MOVEMENT
-    DEC MOVEMENT_COOLDOWN_CTR   ; else: MOVEMENT_COOLDOWN_CTR-- and check keys again next frame
-    RTS
-_MOVEMENT
+    JSR KEY_TO_A              ; A = pressed key
     CMP #"W"
     BNE _CHECK_NEXT_MOVE_KEY0
     JSR UP
@@ -23,18 +19,13 @@ _CHECK_NEXT_MOVE_KEY2
     BNE _CHECK_NEXT_MOVE_KEY3
     JSR DOWN
 _CHECK_NEXT_MOVE_KEY3
-
     RTS ; no valid key pressed
 
 
 ; MARK: EVAL_ACTION_KEY
 EVAL_ACTION_KEY
-    LDX ACTION_COOLDOWN_CTR   ; if ACTION_COOLDOWN_CTR == 0: check movement
-    BEQ _ACTION
-    DEC ACTION_COOLDOWN_CTR   ; else: ACTION_COOLDOWN_CTR-- and check keys again next frame
-    RTS
-_ACTION
-    CMP #" " ; SPACE key
+    JSR KEY_TO_A  ; A = pressed key
+    CMP #" "      ; SPACE key
     BNE _NO_SPACE
     JSR FLIP_CARD
 _NO_SPACE
@@ -45,11 +36,6 @@ _NO_SPACE
 ; Checks for up, left, down, right joystick inputs and fire button
 ; Waits some time for the next key evaluation
 EVAL_JOYSTICK
-    LDX MOVEMENT_COOLDOWN_CTR   ; if MOVEMENT_COOLDOWN_CTR == 0: check movement
-    BEQ _MOVEMENT
-    DEC MOVEMENT_COOLDOWN_CTR   ; else: MOVEMENT_COOLDOWN_CTR-- and check keys again next frame
-    RTS
-_MOVEMENT
     LDA #6
     STA VIA_IORA
     JSR READ_JOYSTICK_TO_A
@@ -78,11 +64,8 @@ _CHECK_NEXT_INPUT3
 ; MARK: EVAL_JOYSTICK_BUTTON
 ; check for fire button using individual delay time
 EVAL_JOYSTICK_BUTTON
-    LDX ACTION_COOLDOWN_CTR   ; if ACTION_COOLDOWN_CTR == 0: check movement
-    BEQ _ACTION
-    DEC ACTION_COOLDOWN_CTR   ; else: ACTION_COOLDOWN_CTR-- and check keys again next frame
-    RTS
-_ACTION
+    LDA #6
+    STA VIA_IORA
     JSR READ_JOYSTICK_TO_A
     BIT #16
     BNE _NO_BUTTON
@@ -97,4 +80,24 @@ READ_JOYSTICK_TO_A
     LSR A
     LSR A
     LSR A
+    RTS
+
+
+; MARK: EVAL_INPUT
+EVAL_INPUT
+    LDX MOVEMENT_COOLDOWN_CTR ; if MOVEMENT_COOLDOWN_CTR == 0: check movement
+    BEQ _MOVEMENT
+    DEC MOVEMENT_COOLDOWN_CTR ; else: MOVEMENT_COOLDOWN_CTR-- and check keys again next frame
+    JMP _CHECK_ACTION
+_MOVEMENT
+    JSR EVAL_KEYBOARD
+    JSR EVAL_JOYSTICK
+_CHECK_ACTION
+    LDX ACTION_COOLDOWN_CTR   ; if ACTION_COOLDOWN_CTR == 0: check movement
+    BEQ _ACTION
+    DEC ACTION_COOLDOWN_CTR   ; else: ACTION_COOLDOWN_CTR-- and check keys again next frame
+    RTS
+_ACTION
+    JSR EVAL_ACTION_KEY
+    JSR EVAL_JOYSTICK_BUTTON
     RTS

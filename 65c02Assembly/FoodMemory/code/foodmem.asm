@@ -29,7 +29,7 @@ ACTION_COOLDOWN_CTR   = $EA   ; 8-Bit variable. used to slowdown actions
 ; CONSTANTS
 CARDS_EACH_ROW = #$06
 MOVEMENT_COOLDOWN = #$0A        ; how many frames between each movement action
-ACTION_COOLDONW = #$20          ; how many frames between each other action
+ACTION_COOLDONW = #$18          ; how many frames between each other action
 SCRRAM    = $A000               ; Screen memory location
 COLRAM    = $D800               ; Color memory location
 
@@ -132,12 +132,7 @@ _GAME_LOOP
     BNE _FRAME_CTR_INC_DONE ; If the lower half of the frame counter is zero we had an overflow and...
     INC FRAME_CTR16+1       ; ...we also have to increment the upper half
 _FRAME_CTR_INC_DONE
-    JSR KEY_TO_A        ; A = pressed key
-    JSR EVAL_KEYBOARD
-    JSR KEY_TO_A        ; A = pressed key
-    JSR EVAL_ACTION_KEY
-    JSR EVAL_JOYSTICK
-    JSR EVAL_JOYSTICK_BUTTON
+    JSR EVAL_INPUT
     JSR KEY_TO_A        ; A = pressed key   
     CMP #"R"
     BEQ _NEW_GAME
