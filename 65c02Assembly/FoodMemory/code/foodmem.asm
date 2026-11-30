@@ -76,20 +76,35 @@ SHOW_TITLE_SCREEN
 _WAIT_FOR_SPACE_OR_FIRE
     ; exit loop on space key
     JSR KEY_TO_A
-    CMP #$20
-    BEQ _NEW_GAME_STARTED
+    CMP #" "
+    BEQ _WAIT_FOR_SPACE_RELEASE
 _CHECK_FOR_FIRE_BUTTON
     ; exit loop on fire button
     LDA #6
     STA VIA_IORA
     JSR READ_JOYSTICK_TO_A
     BIT #16
-    BEQ _NEW_GAME_STARTED
+    BEQ _WAIT_FOR_FIRE_RELEASE
 
     JMP _WAIT_FOR_SPACE_OR_FIRE
-_NEW_GAME_STARTED
 
-    ; disbale bitmap mode
+_WAIT_FOR_SPACE_RELEASE
+    ; wait for space key to be released
+    JSR KEY_TO_A
+    CMP #" "
+    BNE _NEW_GAME_STARTED
+    JMP _WAIT_FOR_SPACE_RELEASE
+_WAIT_FOR_FIRE_RELEASE
+    ; wait for fire button to be released
+    LDA #6
+    STA VIA_IORA
+    JSR READ_JOYSTICK_TO_A
+    BIT #16
+    BNE _NEW_GAME_STARTED
+    JMP _WAIT_FOR_FIRE_RELEASE
+
+_NEW_GAME_STARTED
+    ; disable bitmap mode
     JSR WAITBLANK       ; Wait for the next frame
     LDA #$00
     STA VID_CNTL
