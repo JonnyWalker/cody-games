@@ -11,25 +11,25 @@ MEMSIZE   = $24       ; The size of memory to move for memory-related utility ro
 
 USED_BY_SID0          = $D0 
 USED_BY_SID1          = $D1 
-SCREEN_PTR            = $D2   ; 16-Bit variable
-COLOR_MEM_PTR16       = $D4   ; 16-Bit variable. used to write color data to memory
-CARD_COLUMN_INDEX            = $D6   ; 0-5: used to check if one row of card tiles has been drawn
-CHAR_ROM_PTR16        = $DB   ; 16-Bit variable. used to read tile char data from ROM
-CHAR_MEM_PTR16        = $DD   ; 16-Bit variable. used to write tile char data to memory
-COLOR_ROM_PTR         = $DF   ; 16-Bit variable. used to read tile color data from ROM
-FRAME_CTR16           = $E1   ; 16-Bit variable. frame counter
-MOVEMENT_COOLDOWN_CTR = $E3   ; 8-Bit variable. used to slowdown movement
-CARD_PTR16            = $E4
+SCREEN_PTR            = $D2   ; 16-Bit: used to copy in screen memory
+COLOR_MEM_PTR16       = $D4   ; 16-Bit: used to write color data to memory
+CARD_COLUMN_INDEX     = $D6   ; 8-Bit: 0-5: used to check if one row of card tiles has been drawn
+CHAR_ROM_PTR16        = $DB   ; 16-Bit: used to read tile char data from ROM
+CHAR_MEM_PTR16        = $DD   ; 16-Bit: used to write tile char data to memory
+COLOR_ROM_PTR         = $DF   ; 16-Bit: used to read tile color data from ROM
+FRAME_CTR16           = $E1   ; 16-Bit: frame counter
+MOVEMENT_COOLDOWN_CTR = $E3   ; 8-Bit: used to slowdown movement
+CARD_PTR16            = $E4   ; 16-Bit: ptr in screen memory
 LAST_RANDOM_VALUE     = $E6   ; 8-Bit: last used random value
-TILE_COUNTER          = $E7   ; 0-15: used to iterate over tiles in test draw
-CARD_VALUE            = $E8   ; 0-12 card types, 0 = back of card
-LEVEL_PTR             = $E9   ; points to card value in level. sync via cursor movement.
-ACTION_COOLDOWN_CTR   = $EA   ; 8-Bit variable. used to slowdown actions
+TILE_COUNTER          = $E7   ; 8-Bit: 0-15: used to iterate over tiles in test draw
+CARD_VALUE            = $E8   ; 8-Bit: 0-12 card types, 0 = back of card
+LEVEL_PTR             = $E9   ; 8-Bit: points to card value in level. sync via cursor movement.
+ACTION_COOLDOWN_CTR   = $EA   ; 8-Bit: used to slowdown actions
 
 ; CONSTANTS
 CARDS_EACH_ROW = #$06
-MOVEMENT_COOLDOWN = #$0A        ; how many frames between each movement action
-ACTION_COOLDONW = #$18          ; how many frames between each other action
+MOVEMENT_COOLDOWN = #$08        ; how many frames between each movement action
+ACTION_COOLDONW = #$14          ; how many frames between each other action
 SCRRAM    = $A000               ; Screen memory location
 COLRAM    = $D800               ; Color memory location
 
