@@ -19,10 +19,10 @@ clean:
 	$(RM) *.bin
 
 emulator: all
-	$(CODY_EMULATOR) --rom $(CODY_BASIC) --cartridge $(OBJ) --reset-vector 0x0300
+	$(CODY_EMULATOR) --cartridge $(OBJ)
 
 debug: all
-	$(CODY_EMULATOR) --rom $(CODY_BASIC) --cartridge $(OBJ) --reset-vector 0x0300 --debugger builtin
+	$(CODY_EMULATOR) --cartridge $(OBJ) --debugger builtin
 
 codynet: all
 	$(CODY_NET) boot --debug
