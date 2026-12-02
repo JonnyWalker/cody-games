@@ -202,6 +202,47 @@ TEST_DRAW
 
     RTS
 
+
+; MARK: SUB DRAW_NEW_GAME
+; Draw 6*4 covered cards
+; modifies CARD_PTR16, A, X, Y
+DRAW_NEW_GAME
+    LDY #$00
+_COLUMN
+    PHY
+    LDX #$00
+_ROW
+    PHX
+    JSR DRAW_CARD_AT_CARD_PTR16
+
+    LDA CARD_PTR16+0 ; CARD_PTR16+= 4 (four columns)
+    CLC
+    ADC #4
+    STA CARD_PTR16+0
+    LDA CARD_PTR16+1
+    ADC #0
+    STA CARD_PTR16+1
+
+    PLX
+    INX 
+    CPX #$06
+    BNE _ROW
+    
+    LDA CARD_PTR16+0 ; CARD_PTR16+= (40*4)-(6*4) ("next card row" - "all changes from x loop")
+    CLC
+    ADC #136
+    STA CARD_PTR16+0
+    LDA CARD_PTR16+1
+    ADC #0
+    STA CARD_PTR16+1
+
+    PLY
+    INY
+    CPY #$04
+    BNE _COLUMN
+
+    RTS
+
 ; MARK: SUB DRAW_CARD_AT_CARD_PTR16
 ; Arguments: ZP Variable
 ; CARD_PTR16: top left tile of 4x4 tile card in screen memory

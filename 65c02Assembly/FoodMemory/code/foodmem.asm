@@ -129,7 +129,8 @@ _NEW_GAME_STARTED
     ; load tile set from game ROM to memory
     JSR COPY_ALL_CHAR_TO_MEMORY
     ; draw open cards (only a debug subroutine)
-    JSR TEST_DRAW
+    ;JSR TEST_DRAW
+    JSR DRAW_NEW_GAME
     ; Show cursor
     LDA #12+8           ; sprite X
     STA SPR0_X          ; SPR0_X=$D080 (see codyconstants.asm)
