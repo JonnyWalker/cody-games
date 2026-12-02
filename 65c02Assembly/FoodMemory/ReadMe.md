@@ -16,7 +16,7 @@ John Witulski, Timo Mauerer, Lukas Lang, Colin Lau, Miles Vella
 
 # Run (Emulation)
 Run using  [Cody Computer Emulator](https://github.com/iTitus/cody_emulator):
-`cargo run --release -- --as-cartridge foodmem.bin`
+`cargo run --release --manifest-path ../../../../cody_emulator/Cargo.toml -- --cartridge foodmem.bin`
 
 # Run (Real Hardware)
 
