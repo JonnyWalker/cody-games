@@ -45,11 +45,11 @@ with open(FILE) as file:
 # check size
 width, height = surface.get_size()
 if width < 4 or width % 4 != 0 or height<8 or height % 8 != 0 :
-    print("Error. Picture width musst be multiple of 4")
+    print("Error. Picture width must be a multiple of 4")
     print("Your resolution:", surface.get_size())
     exit(0)
 if height < 8 or height % 8 != 0 :
-    print("Error. Picture height musst be multiple of 8")
+    print("Error. Picture height must be a multiple of 8")
     print("Your resolution:", surface.get_size())
     exit(0)
 
