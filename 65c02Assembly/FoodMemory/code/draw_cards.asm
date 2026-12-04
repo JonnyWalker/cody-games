@@ -2,7 +2,7 @@
 ; helper for subroutine TEST_DRAW
 ;
 ; clobbers Y, A
-; CARD_VALUE: which card to draw 
+; CARD_VALUE: which card to draw
 ; TILE_COUNTER: which tile of the card to draw
 ; SCREEN_PTR: destination
 ; COLOR_MEM_PTR16: destination
