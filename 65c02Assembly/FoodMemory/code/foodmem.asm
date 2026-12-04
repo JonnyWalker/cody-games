@@ -119,12 +119,13 @@ _NEW_GAME_STARTED
     JSR CLEAR_SCREEN
 
     ; compute random card positions
+    PHP                 ; start of critical section, disable interrupts
     SEI
     JSR INIT_RANDOM
     JSR COMPUTE_RANDOM_LEVEL
     ; compute random card images
     JSR COMPUTE_RANDOM_TILE_SET
-    CLI
+    PLP                 ; end of critical section, restore interrupt state
 
     ; load tile set from game ROM to memory
     JSR COPY_ALL_CHAR_TO_MEMORY
