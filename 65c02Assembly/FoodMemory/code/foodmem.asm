@@ -8,23 +8,25 @@ MEMSPTR   = $20       ; The source pointer for memory-related utility routines (
 MEMDPTR   = $22       ; The destination pointer for memory-related utility routines (2 bytes)
 MEMSIZE   = $24       ; The size of memory to move for memory-related utility routines (2 bytes)
 
-
-USED_BY_SID0          = $D0 
-USED_BY_SID1          = $D1 
-SCREEN_PTR            = $D2   ; 16-Bit: used to copy in screen memory
-COLOR_MEM_PTR16       = $D4   ; 16-Bit: used to write color data to memory
-CARD_COLUMN_INDEX     = $D6   ; 8-Bit: 0-5: used to check if one row of card tiles has been drawn
-CHAR_ROM_PTR16        = $DB   ; 16-Bit: used to read tile char data from ROM
-CHAR_MEM_PTR16        = $DD   ; 16-Bit: used to write tile char data to memory
-COLOR_ROM_PTR         = $DF   ; 16-Bit: used to read tile color data from ROM
-FRAME_CTR16           = $E1   ; 16-Bit: frame counter
-MOVEMENT_COOLDOWN_CTR = $E3   ; 8-Bit: used to slowdown movement
-CARD_PTR16            = $E4   ; 16-Bit: ptr in screen memory
-LAST_RANDOM_VALUE     = $E6   ; 8-Bit: last used random value
-TILE_COUNTER          = $E7   ; 8-Bit: 0-15: used to iterate over tiles in test draw
-CARD_VALUE            = $E8   ; 8-Bit: 0-12 card types, 0 = back of card
-LEVEL_PTR             = $E9   ; 8-Bit: points to card value in level. sync via cursor movement.
-ACTION_COOLDOWN_CTR   = $EA   ; 8-Bit: used to slowdown actions
+USED_BY_SID0                = $D0
+USED_BY_SID1                = $D1
+SCREEN_PTR                  = $D2   ; 16-Bit: used to copy in screen memory
+COLOR_MEM_PTR16             = $D4   ; 16-Bit: used to write color data to memory
+CARD_COLUMN_INDEX           = $D6   ;  8-Bit: 0-5: used to check if one row of card tiles has been drawn
+CHAR_ROM_PTR16              = $DB   ; 16-Bit: used to read tile char data from ROM
+CHAR_MEM_PTR16              = $DD   ; 16-Bit: used to write tile char data to memory
+COLOR_ROM_PTR               = $DF   ; 16-Bit: used to read tile color data from ROM
+FRAME_CTR16                 = $E1   ; 16-Bit: frame counter
+MOVEMENT_COOLDOWN_CTR       = $E3   ;  8-Bit: used to slowdown movement
+CARD_PTR16                  = $E4   ; 16-Bit: ptr in screen memory
+LAST_RANDOM_VALUE           = $E6   ;  8-Bit: last used random value
+TILE_COUNTER                = $E7   ;  8-Bit: 0-15: used to iterate over tiles in test draw
+CARD_VALUE                  = $E8   ;  8-Bit: 0-12 card types, 0 = back of card
+LEVEL_PTR                   = $E9   ;  8-Bit: points to card value in level. sync via cursor movement.
+ACTION_COOLDOWN_CTR         = $EA   ;  8-Bit: used to slowdown actions
+FLIPS_UNTIL_TURN_CARDS_BACK = $EB   ;  8-Bit: how many cards we may open
+LAST_CARD_FLIPPED_1         = $EC   ; 16-Bit: last flipped card
+LAST_CARD_FLIPPED_2         = $EE   ; 16-Bit: second to last flipped card
 
 ; CONSTANTS
 CARDS_EACH_ROW = #$06
@@ -67,6 +69,9 @@ SHOW_TITLE_SCREEN
     STZ MOVEMENT_COOLDOWN_CTR ; MOVEMENT_COOLDOWN_CTR=0
     STZ CARD_PTR16+0
     STZ CARD_PTR16+1
+
+    LDA #3
+    STA FLIPS_UNTIL_TURN_CARDS_BACK
 
     STZ SPR0_X          ; Hide cursor during title screen by setting sprite pos to (0,0)
     STZ SPR0_Y
@@ -150,12 +155,12 @@ _GAME_LOOP
     INC FRAME_CTR16+1       ; ...we also have to increment the upper half
 _FRAME_CTR_INC_DONE
     JSR EVAL_INPUT
-    JSR KEY_TO_A        ; A = pressed key   
+    JSR KEY_TO_A        ; A = pressed key
     CMP #"R"
     BEQ _NEW_GAME
     JMP _GAME_LOOP
 _NEW_GAME
-    JMP SHOW_TITLE_SCREEN 
+    JMP SHOW_TITLE_SCREEN
 
 ; MARK: Init
 

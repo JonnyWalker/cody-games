@@ -1,7 +1,10 @@
-; Flips to back of card tile graphics
-; at CARD_PTR16 position
+; Flips selected card from back to front.
+; (stored at CARD_PTR16). If theres two
+; open cards already, flips them to their back.
+;
+; Open cards cannot be flipped back
+; (thats cheating).
 FLIP_CARD
-_ACTION
     ; set to screen memory
     LDA CARD_PTR16+0
     STA SCREEN_PTR+0
@@ -12,35 +15,87 @@ _ACTION
 
     ; check if zero (back of card)
     LDA (SCREEN_PTR)
-    BEQ _FLIP_TO_FRONT
-_FLIP_TO_BACK
-    LDA #$00 ; back of card
-    STA CARD_VALUE
+    BNE _SET_ACTION_COOLDOWN
+
+    ; if two cards are flipped, and we
+    ; will now flip the third one, then
+    ; flip the last two flipped cards back.
+    ; otherwise, skip this code
+    DEC FLIPS_UNTIL_TURN_CARDS_BACK
+    BNE _skip
+
+    ; preserve card pointer for
+    ; the actual card we want to
+    ; flip later
+    LDA CARD_PTR16
+    PHA
+    LDA CARD_PTR16 + 1
+    PHA
+
+    ; flip both last flipped cards to back
+    STZ CARD_VALUE ; zero for back of card
+
+    LDA LAST_CARD_FLIPPED_1
+    STA CARD_PTR16
+    LDA LAST_CARD_FLIPPED_1 + 1
+    STA CARD_PTR16 + 1
     JSR DRAW_CARD_AT_CARD_PTR16
-    JMP _SET_ACTION_COOLDOWN
-_FLIP_TO_FRONT
-    ;read card value from level
+
+    LDA LAST_CARD_FLIPPED_2
+    STA CARD_PTR16
+    LDA LAST_CARD_FLIPPED_2 + 1
+    STA CARD_PTR16 + 1
+    JSR DRAW_CARD_AT_CARD_PTR16
+
+    ; restore card pointer of the
+    ; actual card we want to flip
+    PLA
+    STA CARD_PTR16 + 1
+    PLA
+    STA CARD_PTR16
+
+    ; we have one card flipped, so we
+    ; can flip two more until we need
+    ; to flip back
+    LDA #2
+    STA FLIPS_UNTIL_TURN_CARDS_BACK
+
+_skip
+    ; read card value from level
+    ; and draw corresponding card
     LDX LEVEL_PTR
     LDA LEVEL, X
     STA CARD_VALUE
     JSR DRAW_CARD_AT_CARD_PTR16
-    JMP _SET_ACTION_COOLDOWN
+
+    ; move currently drawn card into last
+    ; flipped cards queue and move the
+    ; current last card to second to last card
+    LDA LAST_CARD_FLIPPED_1
+    STA LAST_CARD_FLIPPED_2
+    LDA LAST_CARD_FLIPPED_1 + 1
+    STA LAST_CARD_FLIPPED_2 + 1
+
+    LDA CARD_PTR16
+    STA LAST_CARD_FLIPPED_1
+    LDA CARD_PTR16 + 1
+    STA LAST_CARD_FLIPPED_1 + 1
+
 _SET_ACTION_COOLDOWN
     LDA ACTION_COOLDONW       ; MOVEMENT_COOLDOWN_CTR = ACTION_COOLDONW
     STA ACTION_COOLDOWN_CTR
     RTS
 
-
 ; Moves cursor up and updates game state
 ; Exit subroutine after move delay
 UP
     LDA SPR0_Y
-    CMP #21+25 
+    CMP #21+25
     BNE _MOVE_UP
     RTS
 _MOVE_UP
     SEC
-    SBC #32 
+    SBC #32
     STA SPR0_Y
 
     LDA CARD_PTR16+0 ; CARD_PTR16-= 40*4 (four rows)
@@ -68,7 +123,7 @@ DOWN
     RTS
 _MOVE_DOWN
     CLC
-    ADC #32 
+    ADC #32
     STA SPR0_Y
 
     LDA CARD_PTR16+0 ; CARD_PTR16+= 40*4 (four rows)
@@ -96,7 +151,7 @@ LEFT
     RTS
 _MOVE_LEFT
     SEC
-    SBC #16 
+    SBC #16
     STA SPR0_X
 
     LDA CARD_PTR16+0 ; CARD_PTR16-= 4 (four columns)
@@ -120,7 +175,7 @@ RIGHT
     RTS
 _MOVE_RIGHT
     CLC
-    ADC #16 
+    ADC #16
     STA SPR0_X
 
     LDA CARD_PTR16+0 ; CARD_PTR16+= 4 (four columns)
@@ -137,7 +192,7 @@ _MOVE_RIGHT
 
 
 ; Set delay to enable a more smooth movement
-; Exit subroutine 
+; Exit subroutine
 SET_MOVEMENT_COOLDOWN
     LDA MOVEMENT_COOLDOWN       ; MOVEMENT_COOLDOWN_CTR = MOVEMENT_COOLDOWN
     STA MOVEMENT_COOLDOWN_CTR
