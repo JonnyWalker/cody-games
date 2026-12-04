@@ -207,6 +207,7 @@ TEST_DRAW
 ; Draw 6*4 covered cards
 ; modifies CARD_PTR16, A, X, Y
 DRAW_NEW_GAME
+    STZ CARD_VALUE
     LDY #$00
 _COLUMN
     PHY
@@ -224,10 +225,10 @@ _ROW
     STA CARD_PTR16+1
 
     PLX
-    INX 
+    INX
     CPX #$06
     BNE _ROW
-    
+
     LDA CARD_PTR16+0 ; CARD_PTR16+= (40*4)-(6*4) ("next card row" - "all changes from x loop")
     CLC
     ADC #136
