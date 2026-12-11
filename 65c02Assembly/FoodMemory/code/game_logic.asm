@@ -32,6 +32,33 @@ FLIP_CARD
     LDA CARD_PTR16 + 1
     PHA
 
+    ; we use SCREEN_PTR because its a
+    ; victim variable which is unused
+    ; at this point.
+    ; we simply check what the displayed
+    ; tile in screen memory is, and check
+    ; if both tiles at both current open
+    ; positions are equal. if so, dont
+    ; flip the cards to the back.
+    LDA LAST_CARD_FLIPPED_1 + 0
+    STA SCREEN_PTR + 0
+    LDA LAST_CARD_FLIPPED_1 + 1
+    CLC
+    ADC #$C4
+    STA SCREEN_PTR + 1
+    LDA (SCREEN_PTR)
+    TAX
+
+    LDA LAST_CARD_FLIPPED_2 + 0
+    STA SCREEN_PTR + 0
+    LDA LAST_CARD_FLIPPED_2 + 1
+    CLC
+    ADC #$C4
+    STA SCREEN_PTR + 1
+    TXA
+    CMP (SCREEN_PTR)
+    BEQ _dont_flip_cards
+
     ; flip both last flipped cards to back
     STZ CARD_VALUE ; zero for back of card
 
@@ -47,6 +74,7 @@ FLIP_CARD
     STA CARD_PTR16 + 1
     JSR DRAW_CARD_AT_CARD_PTR16
 
+_dont_flip_cards
     ; restore card pointer of the
     ; actual card we want to flip
     PLA
