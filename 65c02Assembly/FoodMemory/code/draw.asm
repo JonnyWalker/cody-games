@@ -301,7 +301,7 @@ _ROW_LOOP
     RTS
 
 
-; TODO: rename file to draw.asm or renderer.asm
+; MARK: DRAW_SCORE
 DRAW_SCORE
     ; print low nibble of BCD number
     LDA SCORE

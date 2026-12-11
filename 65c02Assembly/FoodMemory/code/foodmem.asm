@@ -174,7 +174,7 @@ _NEW_GAME
 ; MARK: Drawing
 
 .include "graphics.asm"
-.include "draw_cards.asm"
+.include "draw.asm"
 .include "title_screen.asm"
 
 ; MARK: Music
