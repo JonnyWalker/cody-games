@@ -299,3 +299,29 @@ _ROW_LOOP
     BNE _LOOP
 
     RTS
+
+
+; TODO: rename file to draw.asm or renderer.asm
+DRAW_SCORE
+    ; print low nibble of BCD number
+    LDA SCORE
+    AND #$0F
+    CLC
+    ADC #246 ; position of 0 character
+    STA $C427
+    LDA #$50
+    STA $D827
+
+    ; print high nibble of BCD number
+    LDA SCORE
+    LSR
+    LSR
+    LSR
+    LSR
+    CLC
+    ADC #246 ; position of 0 character
+    STA $C426
+    LDA #$50
+    STA $D826
+
+    RTS

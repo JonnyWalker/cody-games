@@ -141,6 +141,7 @@ _NEW_GAME_STARTED
     ; draw open cards (only a debug subroutine)
     ;JSR TEST_DRAW
     JSR DRAW_NEW_GAME
+    JSR DRAW_SCORE
     ; Show cursor
     LDA #12+8           ; sprite X
     STA SPR0_X          ; SPR0_X=$D080 (see codyconstants.asm)

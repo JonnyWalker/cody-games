@@ -38,9 +38,22 @@ COPY_ALL_CHAR_TO_MEMORY
     ; copy the digit characters
     ; E180 copy 8 bytes
     LDA #$80
-    STA CHAR_ROM_PTR16
+    STA CHAR_ROM_PTR16 + 0
     LDA #$E1
     STA CHAR_ROM_PTR16 + 1
+
+    LDA #$B0
+    STA CHAR_MEM_PTR16 + 0
+    LDA #$CF
+    STA CHAR_MEM_PTR16 + 1
+
+    LDY #0
+    _COPY_DIGITS
+    LDA (CHAR_ROM_PTR16), Y
+    STA (CHAR_MEM_PTR16), Y
+    INY
+    CPY #80
+    BNE _COPY_DIGITS
 
 
 
