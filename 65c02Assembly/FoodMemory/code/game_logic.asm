@@ -15,6 +15,12 @@ FLIP_CARD
 
     JSR DRAW_SCORE
 
+    LDA SCORE
+    CMP #$99
+    BNE _CONTINUE_GAME
+    JSR GAME_OVER
+_CONTINUE_GAME
+
     ; set to screen memory
     LDA CARD_PTR16+0
     STA SCREEN_PTR+0
@@ -235,3 +241,19 @@ SET_MOVEMENT_COOLDOWN
     LDA MOVEMENT_COOLDOWN       ; MOVEMENT_COOLDOWN_CTR = MOVEMENT_COOLDOWN
     STA MOVEMENT_COOLDOWN_CTR
     RTS
+
+; wip: game over screen
+GAME_OVER
+    ; clear with ...
+    LDA #$67
+    ; replace all characters with empty character
+    JSR CLEAR_SCREEN
+    STZ SPR0_X
+    STZ SPR0_Y
+
+    ; TODO: clean up stack
+  _LOOP
+    JSR KEY_TO_A        ; A = pressed key
+    CMP #"R"
+    BNE _LOOP
+    JMP SHOW_TITLE_SCREEN
