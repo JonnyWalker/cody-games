@@ -1,7 +1,7 @@
 ; MARK: COPY_ALL_CHAR_TO_MEMORY
 ; This subroutine copies all tile pixels from ROM to memory by using two 16-Bit pointers.
 ; Assumes CHAR_ROM_PTR16 (source) is already initialized.
-; Assumes CHAR_MEM_PTR16 (destination) is $C800 
+; Assumes CHAR_MEM_PTR16 (destination) is $C800
 ; 7*256 Bytes are copied
 COPY_ALL_CHAR_TO_MEMORY
     ; set pointer to character memory $C800
@@ -13,7 +13,7 @@ COPY_ALL_CHAR_TO_MEMORY
     LDX #0
   _COPY_ALL_CHAR_TO_MEMORY
     LDY #0
-  
+
     ; inner loop
     _COPY_256_CHAR_TO_MEMORY
         LDA (CHAR_ROM_PTR16), Y
@@ -34,25 +34,34 @@ COPY_ALL_CHAR_TO_MEMORY
     INX
     CPX #$07
     BNE _COPY_ALL_CHAR_TO_MEMORY
+
+    ; copy the digit characters
+    ; E180 copy 8 bytes
+    LDA #$80
+    STA CHAR_ROM_PTR16
+    LDA #$E1
+    STA CHAR_ROM_PTR16 + 1
+
+
+
     RTS
 
 ; MARK: INIT_SPRITES
 INIT_SPRITES
     LDX #0              ; Copy sprite data into video memory
-_COPYSPRT   
+_COPYSPRT
     LDA SPRITEDATA,X
-    STA $A400,X         ; sprite pixel data location. Page 327 and 535 
+    STA $A400,X         ; sprite pixel data location. Page 327 and 535
     INX
     CPX #64
     BNE _COPYSPRT
 
-    LDA #$00            ; Sprite bank 0, white as common sprite color 
+    LDA #$00            ; Sprite bank 0, white as common sprite color
     STA VID_SPRC        ; VID_SPRC=$D006 (see codyconstants.asm)
     ; not setting sprite X (SPR0_X) here. handled in SHOW_TITLE_SCREEN
     ; not setting sprite Y (SPR0_Y) here. handled in SHOW_TITLE_SCREEN
-    LDA #$11            ; white=1 color 1, white=1 color 2 
+    LDA #$11            ; white=1 color 1, white=1 color 2
     STA SPR0_COL        ; SPR0_COL=$D082 (see codyconstants.asm)
     LDA #$10            ; ($A400-$A000)/$40=$10 see Page 327 for explaination
-    STA SPR0_PTR        ; SPR0_PTR=$D083 (see codyconstants.asm)  
+    STA SPR0_PTR        ; SPR0_PTR=$D083 (see codyconstants.asm)
     RTS
-  

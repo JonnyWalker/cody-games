@@ -5,6 +5,15 @@
 ; Open cards cannot be flipped back
 ; (thats cheating).
 FLIP_CARD
+    SED
+    CLC
+    LDA SCORE
+    ADC #1
+    STA SCORE
+    CLD
+
+    ; TODO: print score
+
     ; set to screen memory
     LDA CARD_PTR16+0
     STA SCREEN_PTR+0

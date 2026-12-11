@@ -18,7 +18,7 @@ CHAR_MEM_PTR16              = $DD   ; 16-Bit: used to write tile char data to me
 COLOR_ROM_PTR               = $DF   ; 16-Bit: used to read tile color data from ROM
 FRAME_CTR16                 = $E1   ; 16-Bit: frame counter
 MOVEMENT_COOLDOWN_CTR       = $E3   ;  8-Bit: used to slowdown movement
-CARD_PTR16                  = $E4   ; 16-Bit: ptr in screen memory
+CARD_PTR16                  = $E4   ; 16-Bit: offset into screen memory
 LAST_RANDOM_VALUE           = $E6   ;  8-Bit: last used random value
 TILE_COUNTER                = $E7   ;  8-Bit: 0-15: used to iterate over tiles in test draw
 CARD_VALUE                  = $E8   ;  8-Bit: 0-12 card types, 0 = back of card
@@ -27,6 +27,7 @@ ACTION_COOLDOWN_CTR         = $EA   ;  8-Bit: used to slowdown actions
 FLIPS_UNTIL_TURN_CARDS_BACK = $EB   ;  8-Bit: how many cards we may open
 LAST_CARD_FLIPPED_1         = $EC   ; 16-Bit: last flipped card
 LAST_CARD_FLIPPED_2         = $EE   ; 16-Bit: second to last flipped card
+SCORE                       = $F0   ;  8-Bit: number of moves, BCD mode (0-99)
 
 ; CONSTANTS
 CARDS_EACH_ROW = #$06
@@ -72,6 +73,9 @@ SHOW_TITLE_SCREEN
 
     LDA #3
     STA FLIPS_UNTIL_TURN_CARDS_BACK
+    STZ SCORE
+
+    ; 16 * 12 = 192
 
     STZ SPR0_X          ; Hide cursor during title screen by setting sprite pos to (0,0)
     STZ SPR0_Y
